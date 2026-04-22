@@ -24,3 +24,11 @@ This project explores both hardware-focused OpenMP strategies and algorithmic im
 * **Thread-Level Parallelism with Reductions**: Because the shifted loop approach causes multiple threads to potentially write to the same `c[i+j]` index simultaneously, `#pragma omp parallel for reduction(+:c[:len*2])` is used. This safely parallelizes the outer loop while preventing race conditions on the output array.
 * **Cache Tiling (Blocking)**: The tiled implementation collapses the outer loops and breaks memory access into localized blocks. This strategy drastically reduces cache misses.
 * **Task-Based Divide and Conquer**: For the Karatsuba algorithm, OpenMP's task-based parallelism (`#pragma omp task` and `#pragma omp taskwait`) is deployed to spawn parallel threads for the recursive, independent multiplications of the array halves.
+
+## Testing harness design
+
+To ensure relatively accurate timing of the kernel execution here are some strategies used:
+
+* Cache flusing before kernel execution. After the test arrays are initialized, long arbitarary arrays are accessed to ensure the test data is no longer in cache.  
+* Timing only around the kernel. Avoiding array alloccation and post kernel execution code contaminating the result.  
+* Dead code eliminiation eliminiation. After kernel execution the result array is summed into a single value then printed to stderr while execution time is printed to stdout for data collection. By using the computed value we avoid dead code elimination contaminating the data. 
